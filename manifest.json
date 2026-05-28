@@ -1,0 +1,18 @@
+{
+  "name": "Gestão de Frota Prosperdestaque",
+  "short_name": "Frota",
+  "description": "Gestão de frota de viaturas Prosperdestaque",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f2f7",
+  "theme_color": "#c87000",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Frota">
+<meta name="theme-color" content="#c87000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Frota Prosperdestaque</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;font-size:13px;background:#f0f2f7;min-height:100vh;overflow-x:hidden}
+.hdr{background:#fff;border-bottom:4px solid #c87000;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.hdr h1{font-size:15px;font-weight:900;color:#c87000;letter-spacing:1px;text-transform:uppercase}
+.hdr p{font-size:10px;color:#7a8599;margin-top:1px}
+.toolbar{background:#fff;border-bottom:1px solid #dde3ef;padding:8px 16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toolbar select,.toolbar input{padding:6px 8px;border:1px solid #d0d7e3;border-radius:5px;font-size:12px;font-family:Arial;background:#fff;max-width:160px}
+.wrap{padding:10px 16px 90px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);min-width:900px}
+th{background:#2c3e6b;color:#fff;padding:8px 6px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;text-align:left;white-space:nowrap;border-right:1px solid #3a4d7e}
+td{padding:9px 6px;border-bottom:1px solid #edf0f7;vertical-align:middle;font-size:11px}
+tr.dr{cursor:pointer;transition:background .15s}
+tr.dr:hover,tr.dr:active{background:#deeaff!important}
+.emp-hdr td{padding:6px 10px;font-weight:800;font-size:10px;letter-spacing:2px;text-transform:uppercase;border-right:none}
+.bdg{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.savebar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #dde3ef;padding:8px 16px;display:flex;gap:6px;align-items:center;z-index:100;box-shadow:0 -3px 8px rgba(0,0,0,.1);flex-wrap:wrap}
+.btn{border:none;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:Arial;white-space:nowrap;-webkit-appearance:none}
+.btn:active{opacity:.7}
+.overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);z-index:999;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.modal{background:#fff;border-radius:12px;padding:18px 20px;max-width:680px;margin:0 auto;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.mhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:3px solid #c87000;padding-bottom:10px}
+.mhdr h2{font-size:14px;color:#1a2035;font-weight:800;margin:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.g1{margin-bottom:10px}
+.flbl{font-size:10px;font-weight:700;color:#2c3e6b;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:3px}
+.finp{width:100%;padding:9px 10px;border:1px solid #d0d7e3;border-radius:6px;font-size:14px;font-family:Arial;background:#fff;-webkit-appearance:none}
+.finp.hl{border:2px solid #f5a623;background:#fffbe6}
+.fsel{width:100%;padding:9px 10px;border:1px solid #d0d7e3;border-radius:6px;font-size:14px;font-family:Arial;background:#fff;-webkit-appearance:none}
+.docbox{background:#f0f4ff;border:1px solid #c5d5f5;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.docbox h3{font-size:11px;font-weight:700;color:#2c3e6b;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.vcbox{background:#f0fff4;border:1px solid #9fe1cb;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.vcbox h3{font-size:11px;font-weight:700;color:#1a7a3e;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.err{color:#c0392b;font-size:12px;font-weight:700;padding:8px 12px;background:#fdecea;border-radius:5px;margin-bottom:10px;display:none}
+.mftr{display:flex;gap:8px;justify-content:flex-end;padding-top:12px;border-top:1px solid #eef1f6;align-items:center;flex-wrap:wrap}
+.altcard{border-radius:8px;padding:12px 14px;margin-bottom:10px;border:2px solid}
+.inspform{background:#fff;border-radius:6px;padding:10px;border:1px solid #d0d7e3;margin-top:8px;display:none}
+.install-bar{background:#c87000;color:#fff;padding:10px 16px;text-align:center;font-size:12px;font-weight:700;display:none;cursor:pointer}
+@media(max-width:600px){
+  .g2{grid-template-columns:1fr}
+  .hdr h1{font-size:13px}
+  .toolbar select,.toolbar input{max-width:140px;font-size:11px}
+  .modal{padding:14px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="install-bar" id="installBar" onclick="instalarApp()">
+  TAP AQUI PARA INSTALAR COMO APP NO SEU DISPOSITIVO
+</div>
+
+<div class="hdr">
+  <div>
+    <h1>FROTA PROSPERDESTAQUE</h1>
+    <p id="subtitulo">22 viaturas &bull; toque numa linha para editar</p>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <span class="bdg" style="color:#c87000;background:#fff3e0" id="cntP1">P1:19</span>
+    <span class="bdg" style="color:#6c3db5;background:#f0ebff" id="cntP2">P2:3</span>
+    <button class="btn" id="btnAlerts" style="background:#c0392b;color:#fff;display:none;font-size:11px;padding:6px 10px">&#9888;</button>
+  </div>
+</div>
+
+<div class="toolbar">
+  <select id="fEmp" onchange="filtrar()">
+    <option value="">Todas empresas</option>
+    <option value="P1">P1</option>
+    <option value="P2">P2</option>
+  </select>
+  <select id="fEst" onchange="filtrar()">
+    <option value="">Todos estados</option>
+    <option>Operacional</option><option>Parada</option><option>Transferir</option><option>Reboque</option>
+  </select>
+  <input id="pesq" type="search" placeholder="Pesquisar..." style="width:140px" oninput="filtrar()">
+  <span id="cnt" style="font-size:11px;color:#7a8599;font-weight:700;margin-left:auto">22</span>
+</div>
+
+<div class="wrap">
+<table id="tbl">
+<thead><tr>
+  <th>#</th><th>Emp</th><th>Data Mat.</th><th>Condutor</th><th>Matricula</th>
+  <th>Modelo</th><th>Selo</th><th>Nr Apolice</th><th>Prox Inspecao</th>
+  <th>1a Mat.</th><th>Estado</th><th>Km</th><th>Val.Carta Verde</th><th>Obs</th><th>Docs</th>
+</tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<p style="font-size:10px;color:#9aa3b5;margin-top:8px;font-style:italic;text-align:center">Toque numa linha para editar</p>
+</div>
+
+<div class="savebar">
+  <button class="btn" onclick="guardar()" style="background:#2c3e6b;color:#fff">GUARDAR</button>
+  <button class="btn" onclick="abrirNovo()" style="background:#1a7a3e;color:#fff">+ VIATURA</button>
+  <button class="btn" onclick="verificarAlertas(true)" style="background:#b8860b;color:#fff">ALERTAS</button>
+  <span id="savedMsg" style="color:#1a7a3e;font-weight:700;font-size:12px;display:none">&#10003; Guardado!</span>
+  <span style="margin-left:auto;font-size:9px;color:#9aa3b5">Auto-guardado</span>
+</div>
+
+<!-- MODAL EDITAR/NOVO -->
+<div class="overlay" id="MOD">
+<div class="modal">
+  <div class="mhdr">
+    <h2 id="modTitulo">EDITAR VIATURA</h2>
+    <button onclick="fecharMod()" style="background:none;border:none;font-size:26px;cursor:pointer;color:#999;line-height:1;padding:0 4px">&#215;</button>
+  </div>
+  <div class="g2">
+    <div><label class="flbl">Empresa</label>
+      <select id="F_emp" class="fsel">
+        <option value="P1">P1 - Prosperdestaque</option>
+        <option value="P2">P2 - Nova Prosperdestaque</option>
+      </select></div>
+    <div><label class="flbl">Estado</label>
+      <select id="F_est" class="fsel">
+        <option>Operacional</option><option>Parada</option><option>Transferir</option><option>Reboque</option>
+      </select></div>
+  </div>
+  <div class="g2">
+    <div><label class="flbl">Matricula *</label><input id="F_mat" class="finp hl" placeholder="ex: AB-12-CD" autocomplete="off" autocorrect="off" autocapitalize="characters"></div>
+    <div><label class="flbl">Modelo *</label><input id="F_mod" class="finp hl" placeholder="ex: Mercedes Sprinter" autocomplete="off"></div>
+  </div>
+  <div class="g2">
+    <div><label class="flbl">Condutor</label><input id="F_cond" class="finp" placeholder="ex: JORGE" autocapitalize="characters" autocomplete="off"></div>
+    <div><label class="flbl">Data Matricula PT</label><input id="F_dmat" class="finp" placeholder="ex: 15/03/2024" autocomplete="off"></div>
+  </div>
+  <div class="g2">
+    <div><label class="flbl">Nr Apolice Seguro</label><input id="F_apo" class="finp" placeholder="ex: 9876543" autocomplete="off"></div>
+    <div><label class="flbl">Mes do Selo (IPO)</label>
+      <select id="F_selo" class="fsel">
+        <option value="">- Sem selo</option>
+        <option>Jan</option><option>Fev</option><option>Mar</option><option>Abr</option>
+        <option>Mai</option><option>Jun</option><option>Jul</option><option>Ago</option>
+        <option>Set</option><option>Out</option><option>Nov</option><option>Dez</option>
+      </select></div>
+  </div>
+  <div class="g2">
+    <div><label class="flbl">Proxima Inspecao</label><input id="F_insp" class="finp" placeholder="ex: 15/Jun ou 31/Jul/2026" autocomplete="off"></div>
+    <div><label class="flbl">1a Matricula (origem)</label><input id="F_amat" class="finp" placeholder="ex: 12/05/2010" autocomplete="off"></div>
+  </div>
+  <div class="g2">
+    <div><label class="flbl">Km Atual</label><input id="F_km" class="finp" placeholder="ex: 125000" type="text" inputmode="numeric" autocomplete="off"></div>
+    <div><label class="flbl">Observacoes</label><input id="F_obs" class="finp" placeholder="notas..." autocomplete="off"></div>
+  </div>
+  <div class="vcbox">
+    <h3>Validade da Carta Verde</h3>
+    <div class="g2" style="margin-bottom:0">
+      <div>
+        <label class="flbl">Data de Expiracao</label>
+        <input id="F_valCarte" class="finp" placeholder="ex: 15/03/2027" autocomplete="off" style="border-color:#9fe1cb">
+        <p style="font-size:10px;color:#6a7490;margin-top:4px">Alerta 10 dias antes de expirar</p>
+      </div>
+    </div>
+  </div>
+  <div class="docbox">
+    <h3>Links dos Documentos</h3>
+    <div class="g2" style="margin-bottom:8px">
+      <div>
+        <label class="flbl">Livrete + Inspecao (URL)</label>
+        <input id="F_docL" class="finp" placeholder="https://drive.google.com/..." type="url" autocomplete="off" style="border-color:#a0b4e0">
+        <div id="F_docL_prev" style="margin-top:4px"></div>
+      </div>
+      <div>
+        <label class="flbl">Carta Verde (URL)</label>
+        <input id="F_docC" class="finp" placeholder="https://drive.google.com/..." type="url" autocomplete="off" style="border-color:#a0b4e0">
+        <div id="F_docC_prev" style="margin-top:4px"></div>
+      </div>
+    </div>
+    <p style="font-size:10px;color:#6a7490">Cole o link do Google Drive, iCloud ou qualquer URL onde o PDF esta guardado.</p>
+  </div>
+  <div class="err" id="modErr"></div>
+  <div class="mftr">
+    <button id="btnApagar" onclick="apagarV()" style="display:none;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-right:auto;font-family:Arial">APAGAR</button>
+    <button onclick="fecharMod()" style="background:#f4f6f9;color:#7a8599;border:1px solid #d0d7e3;border-radius:6px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:Arial">Cancelar</button>
+    <button onclick="guardarV()" style="background:#c87000;color:#fff;border:none;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:800;cursor:pointer;font-family:Arial">GUARDAR</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL ALERTAS -->
+<div class="overlay" id="MOD_ALT">
+<div class="modal" style="max-width:600px">
+  <div class="mhdr">
+    <div>
+      <h2>ALERTAS</h2>
+      <p id="altSub" style="font-size:11px;color:#7a8599;margin-top:3px"></p>
+    </div>
+    <button onclick="fecharAlts()" style="background:none;border:none;font-size:26px;cursor:pointer;color:#999;line-height:1;padding:0 4px">&#215;</button>
+  </div>
+  <div id="altLista"></div>
+  <div id="semAlertas" style="display:none;text-align:center;padding:20px;color:#1a7a3e;font-weight:700">
+    Sem alertas! Tudo OK.
+  </div>
+  <div style="text-align:right;padding-top:12px;border-top:1px solid #eef1f6;margin-top:8px">
+    <button onclick="fecharAlts()" class="btn" style="background:#c87000;color:#fff">OK, FECHAR</button>
+  </div>
+</div>
+</div>
+
+<script>
+// PWA Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+
+// Install prompt
+var deferredPrompt;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('installBar').style.display='block';
+});
+function instalarApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      deferredPrompt=null;
+      document.getElementById('installBar').style.display='none';
+    });
+  }
+}
+
+var VS=[], IDX_EDIT=null;
+var MESES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+var MN={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+var ECR={Operacional:{c:"#1a7a3e",b:"#e8f7ee"},Parada:{c:"#b8860b",b:"#fffbe6"},Transferir:{c:"#1a5fa8",b:"#e8f0fb"},Reboque:{c:"#7a8599",b:"#f0f2f7"}};
+
+var DADOS0=[
+  {emp:"P1",est:"Operacional",dmat:"21/01/2011",cond:"BIG",mat:"96-LG-13",mod:"Mercedes 906 OK 50",selo:"Jan",apo:"8923254",insp:"21/Jan",amat:"23/03/2015",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"27/02/2020",cond:"VENDER",mat:"06-ZZ-90",mod:"Fiat Fiorino",selo:"Fev",apo:"9616064",insp:"27/Fev",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"27/02/2020",cond:"MARCELO",mat:"07-ZZ-34",mod:"Fiat 225",selo:"Fev",apo:"207305776",insp:"27/Fev",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"19/09/2022",cond:"Marcelo/JB",mat:"AT-83-GP",mod:"MAN L 2007",selo:"Set",apo:"9832672",insp:"23/Mar",amat:"23/03/2015",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"14/04/2008",cond:"FERREIROS",mat:"95-FN-53",mod:"Mercedes Sprinter 315 CDI",selo:"Abr",apo:"8922710",insp:"14/Abr",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"08/03/2007",cond:"ZECA",mat:"54-DC-08",mod:"VW Sharan",selo:"Mar",apo:"9607397",insp:"12/Mai",amat:"12/05/2003",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Transferir",dmat:"31/07/1997",cond:"TRANSFERIR",mat:"42-18-KD",mod:"Mercedes-Benz 190 D",selo:"—",apo:"9016358",insp:"13/Mai",amat:"13/05/1996",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"30/01/2025",cond:"BIG",mat:"BQ-98-PZ",mod:"Volvo FM8444 TRH",selo:"Jan",apo:"9906828",insp:"19/Mai",amat:"19/05/2008",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"31/05/2010",cond:"MARCOS",mat:"33-JG-14",mod:"Nissan Cabstar DC",selo:"Mai",apo:"8125343",insp:"31/Mai",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"27/02/2025",cond:"—",mat:"BR-53-IH",mod:"Mercedes Sprinter 906BB35",selo:"Fev",apo:"9919101",insp:"25/Ago",amat:"25/08/2016",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"27/09/2016",cond:"BEISOLAS",mat:"13-RX-18",mod:"Peugeot Partner",selo:"Set",apo:"8836706",insp:"27/Set",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"30/09/2004",cond:"—",mat:"55-66-ZA",mod:"VW Transporter T5",selo:"Set",apo:"9362388",insp:"30/Set",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"30/09/2019",cond:"Marcelo/JB",mat:"82-ZG-32",mod:"DAF TE 85 N",selo:"Set",apo:"9906828",insp:"30/Set",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"02/10/2017",cond:"JORGE",mat:"21-TQ-98",mod:"Ford PU2",selo:"Out",apo:"9864032",insp:"02/Out",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"08/10/2014",cond:"—",mat:"53-PD-22",mod:"Citroen Berlingo",selo:"Out",apo:"9094421",insp:"08/Out",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"27/10/2010",cond:"LUIS",mat:"84-JV-18",mod:"BMW Serie 5",selo:"Out",apo:"9846893",insp:"27/Out",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Parada",dmat:"02/09/1999",cond:"PARADA",mat:"02-84-OC",mod:"Mercedes-Benz 110 D",selo:"—",apo:"NÃO TEM",insp:"25/Nov",amat:"25/11/1996",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Operacional",dmat:"31/07/2020",cond:"LILIANA",mat:"AC-14-CF",mod:"Nissan Leaf ZE1",selo:"Jul",apo:"9742487",insp:"31/Jul/2026",amat:"—",km:"",obs:"Isento IUC",valCarte:"",docL:"",docC:""},
+  {emp:"P1",est:"Reboque",dmat:"—",cond:"DAF",mat:"L-152377",mod:"Invepe Reboque",selo:"—",apo:"—",insp:"Ver DAF",amat:"—",km:"",obs:"Atrelado DAF 82-ZG-32",valCarte:"",docL:"",docC:""},
+  {emp:"P2",est:"Operacional",dmat:"03/05/2000",cond:"",mat:"08-35-PN",mod:"Mercedes-Benz C 220 CDI",selo:"—",apo:"",insp:"",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P2",est:"Operacional",dmat:"28/04/2016",cond:"",mat:"14-RG-34",mod:"Renault W",selo:"—",apo:"",insp:"",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""},
+  {emp:"P2",est:"Operacional",dmat:"09/03/2026",cond:"",mat:"CF-03-IL",mod:"Ford FCC",selo:"—",apo:"",insp:"",amat:"—",km:"",obs:"",valCarte:"",docL:"",docC:""}
+];
+
+function gravar(k,v){try{localStorage.setItem(k,v);}catch(e){try{sessionStorage.setItem(k,v);}catch(e2){}}}
+function obter(k){try{var r=localStorage.getItem(k);if(r!==null)return r;}catch(e){}try{return sessionStorage.getItem(k);}catch(e){return null;}}
+
+function pDate(s){
+  if(!s||s==="—"||s.toLowerCase().indexOf("ver")>-1||s.toLowerCase().indexOf("isento")>-1)return null;
+  var clean=s.replace(/[^\w\/]/g,""),p=clean.split("/");
+  if(p.length<2)return null;
+  var dia=parseInt(p[0]),mes=MN[(p[1]||"").toLowerCase().substring(0,3)];
+  if(!mes||isNaN(dia))return null;
+  var ano=p.length>=3?parseInt(p[2]):new Date().getFullYear();
+  var d=new Date(ano,mes-1,dia),hj=new Date();hj.setHours(0,0,0,0);
+  if(d<hj&&p.length<3)d.setFullYear(d.getFullYear()+1);
+  return d;
+}
+
+function rowBg(v,i){
+  if(v.est==="Parada"||(v.apo||"").toUpperCase()==="NÃO TEM")return"#fff8f8";
+  if(v.est==="Transferir")return"#f0f4ff";
+  return i%2===0?"#fff":"#f8f9fc";
+}
+
+function mkLink(url,label,c,b){
+  if(!url)return"";
+  var href=url.indexOf("http")===0?url:"https://"+url;
+  return'<a href="'+href+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;color:'+c+';background:'+b+';text-decoration:none;white-space:nowrap;margin-right:2px">'+label+'</a>';
+}
+
+function renderTabela(){
+  var fEmp=document.getElementById("fEmp").value;
+  var fEst=document.getElementById("fEst").value;
+  var pesq=document.getElementById("pesq").value.toLowerCase();
+  var tbody=document.getElementById("tbody");
+  var html="",count=0;
+
+  function renderGrupo(emp,cor,bcor,bbg,titulo){
+    if(fEmp&&fEmp!==emp)return"";
+    var rows=VS.filter(function(v){
+      if(v.emp!==emp)return false;
+      if(fEst&&v.est!==fEst)return false;
+      if(pesq){var txt=Object.values(v).join(" ").toLowerCase();if(txt.indexOf(pesq)<0)return false;}
+      return true;
+    });
+    var h2='<tr class="emp-hdr"><td colspan="15" style="background:'+bbg+';color:'+bcor+';border-bottom:1px solid '+bcor+'40">'+titulo+'</td></tr>';
+    var r2="";
+    rows.forEach(function(v){
+      var gi=VS.indexOf(v);
+      var bg=rowBg(v,gi);
+      var ec=ECR[v.est]||ECR.Operacional;
+      var semApo=(v.apo||"").toUpperCase()==="NÃO TEM"||(v.apo||"").toUpperCase()==="NAO TEM";
+      var inspC=(v.insp||"").indexOf("2026")>-1?"#b8860b":"#1a7a3e";
+      var docs=mkLink(v.docL,"Livrete","#1a5fa8","#e8f0fb")+mkLink(v.docC,"C.Verde","#1a7a3e","#e8f7ee");
+      var vcHtml="";
+      if(v.valCarte){
+        var dc=pDate(v.valCarte);
+        var vcCor="#3a4560";
+        if(dc){var hj=new Date();hj.setHours(0,0,0,0);var dias=Math.round((dc-hj)/86400000);if(dias<=10)vcCor=dias<0?"#c0392b":"#b8860b";}
+        vcHtml='<span style="font-size:10px;font-weight:700;color:'+vcCor+'">'+v.valCarte+'</span>';
+      }else{vcHtml='<span style="color:#ccc;font-size:10px">—</span>';}
+      r2+='<tr class="dr" onclick="abrirEditar('+gi+')" style="background:'+bg+'">'
+        +'<td style="color:#9aa3b5;font-size:10px">'+(gi+1).toString().padStart(2,"0")+'</td>'
+        +'<td><span class="bdg" style="color:'+bcor+';background:'+bbg+'">'+emp+'</span></td>'
+        +'<td style="font-size:10px;color:#6a7490">'+(v.dmat||"")+'</td>'
+        +'<td style="font-weight:600">'+(v.cond||"")+'</td>'
+        +'<td><span style="font-weight:800;font-size:12px;color:'+cor+';letter-spacing:1px">'+(v.mat||"")+'</span></td>'
+        +'<td>'+(v.mod||"")+'</td>'
+        +'<td>'+(v.selo&&v.selo!=="—"?'<span class="bdg" style="color:#1a5fa8;background:#e8f0fb">'+v.selo+'</span>':'<span style="color:#ccc">—</span>')+'</td>'
+        +'<td style="color:'+(semApo?"#c0392b":"#3a4560")+';font-weight:'+(semApo?"700":"400")+'">'+(v.apo||"")+'</td>'
+        +'<td style="font-weight:700;color:'+inspC+'">'+(v.insp||"")+'</td>'
+        +'<td style="font-size:10px;color:#c87000">'+(v.amat||"")+'</td>'
+        +'<td><span class="bdg" style="color:'+ec.c+';background:'+ec.b+'">'+v.est+'</span></td>'
+        +'<td style="font-size:10px;color:#6a7490">'+(v.km||'<span style="color:#ccc">—</span>')+'</td>'
+        +'<td>'+vcHtml+'</td>'
+        +'<td style="font-size:10px;color:#7a8599;font-style:italic">'+(v.obs||"")+'</td>'
+        +'<td>'+(docs||'<span style="color:#ccc;font-size:9px">—</span>')+'</td>'
+        +'</tr>';
+      count++;
+    });
+    return h2+r2;
+  }
+
+  html+=renderGrupo("P1","#c87000","#c87000","#fff3e0","▶ PROSPERDESTAQUE — P1");
+  html+=renderGrupo("P2","#6c3db5","#6c3db5","#f0ebff","▶ NOVA PROSPERDESTAQUE — P2");
+  tbody.innerHTML=html;
+  document.getElementById("cnt").textContent=count;
+  document.getElementById("cntP1").textContent="P1:"+VS.filter(function(v){return v.emp==="P1";}).length;
+  document.getElementById("cntP2").textContent="P2:"+VS.filter(function(v){return v.emp==="P2";}).length;
+  document.getElementById("subtitulo").textContent=VS.length+" viaturas • toque numa linha para editar";
+}
+
+function filtrar(){renderTabela();}
+function limparFiltros(){document.getElementById("fEmp").value="";document.getElementById("fEst").value="";document.getElementById("pesq").value="";filtrar();}
+
+function guardar(){
+  gravar("fr_pwa1",JSON.stringify(VS));
+  var s=document.getElementById("savedMsg");s.style.display="inline";
+  setTimeout(function(){s.style.display="none";},2000);
+}
+
+function carregarDados(){
+  var raw=obter("fr_pwa1");
+  if(raw){
+    try{
+      VS=JSON.parse(raw);
+      VS=VS.map(function(v){
+        if(v.valCarte===undefined)v.valCarte="";
+        if(v.docL===undefined)v.docL="";
+        if(v.docC===undefined)v.docC="";
+        return v;
+      });
+    }catch(e){VS=DADOS0.slice();}
+  }else{VS=DADOS0.slice();}
+  renderTabela();
+  setTimeout(function(){verificarAlertas(false);},800);
+}
+
+function abrirEditar(i){
+  IDX_EDIT=i;var v=VS[i];
+  document.getElementById("modTitulo").textContent="EDITAR — "+v.mat;
+  document.getElementById("btnApagar").style.display="inline-block";
+  document.getElementById("F_emp").value=v.emp;
+  document.getElementById("F_est").value=v.est;
+  document.getElementById("F_mat").value=v.mat||"";
+  document.getElementById("F_mod").value=v.mod||"";
+  document.getElementById("F_cond").value=v.cond||"";
+  document.getElementById("F_dmat").value=v.dmat||"";
+  document.getElementById("F_apo").value=v.apo||"";
+  document.getElementById("F_selo").value=(v.selo&&v.selo!=="—")?v.selo:"";
+  document.getElementById("F_insp").value=v.insp||"";
+  document.getElementById("F_amat").value=(v.amat==="—")?"":v.amat||"";
+  document.getElementById("F_km").value=v.km||"";
+  document.getElementById("F_obs").value=v.obs||"";
+  document.getElementById("F_docL").value=v.docL||"";
+  document.getElementById("F_docC").value=v.docC||"";
+  document.getElementById("F_valCarte").value=v.valCarte||"";
+  atualizarPrev();
+  document.getElementById("modErr").style.display="none";
+  document.getElementById("MOD").style.display="block";
+  document.getElementById("MOD").scrollTop=0;
+}
+
+function abrirNovo(){
+  IDX_EDIT=null;
+  document.getElementById("modTitulo").textContent="+ ADICIONAR VIATURA";
+  document.getElementById("btnApagar").style.display="none";
+  ["F_mat","F_mod","F_cond","F_dmat","F_apo","F_insp","F_amat","F_km","F_obs","F_docL","F_docC","F_valCarte"].forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("F_emp").value="P1";
+  document.getElementById("F_est").value="Operacional";
+  document.getElementById("F_selo").value="";
+  document.getElementById("F_docL_prev").innerHTML="";
+  document.getElementById("F_docC_prev").innerHTML="";
+  document.getElementById("modErr").style.display="none";
+  document.getElementById("MOD").style.display="block";
+  document.getElementById("MOD").scrollTop=0;
+}
+
+function fecharMod(){document.getElementById("MOD").style.display="none";IDX_EDIT=null;}
+
+function atualizarPrev(){
+  var lD=document.getElementById("F_docL").value;
+  var lC=document.getElementById("F_docC").value;
+  document.getElementById("F_docL_prev").innerHTML=lD?'<a href="'+(lD.indexOf("http")===0?lD:"https://"+lD)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:3px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;color:#1a5fa8;background:#e8f0fb;text-decoration:none">Abrir Livrete+IPO</a>':"";
+  document.getElementById("F_docC_prev").innerHTML=lC?'<a href="'+(lC.indexOf("http")===0?lC:"https://"+lC)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:3px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;color:#1a7a3e;background:#e8f7ee;text-decoration:none">Abrir Carta Verde</a>':"";
+}
+document.getElementById("F_docL").addEventListener("input",atualizarPrev);
+document.getElementById("F_docC").addEventListener("input",atualizarPrev);
+
+function guardarV(){
+  var mat=document.getElementById("F_mat").value.trim().toUpperCase();
+  var mod=document.getElementById("F_mod").value.trim();
+  var err=document.getElementById("modErr");
+  if(!mat){err.textContent="Matricula obrigatoria!";err.style.display="block";return;}
+  if(!mod){err.textContent="Modelo obrigatorio!";err.style.display="block";return;}
+  err.style.display="none";
+  var v={emp:document.getElementById("F_emp").value,est:document.getElementById("F_est").value,
+    mat:mat,mod:mod,cond:document.getElementById("F_cond").value.trim().toUpperCase(),
+    dmat:document.getElementById("F_dmat").value.trim(),apo:document.getElementById("F_apo").value.trim(),
+    selo:document.getElementById("F_selo").value,insp:document.getElementById("F_insp").value.trim(),
+    amat:document.getElementById("F_amat").value.trim()||"—",km:document.getElementById("F_km").value.trim(),
+    obs:document.getElementById("F_obs").value.trim(),docL:document.getElementById("F_docL").value.trim(),
+    docC:document.getElementById("F_docC").value.trim(),valCarte:document.getElementById("F_valCarte").value.trim()};
+  if(IDX_EDIT!==null){VS[IDX_EDIT]=v;}else{VS.push(v);}
+  fecharMod();renderTabela();guardar();
+}
+
+function apagarV(){
+  var v=VS[IDX_EDIT];
+  if(!confirm("Apagar "+v.mat+"?
+Nao pode ser desfeito."))return;
+  VS.splice(IDX_EDIT,1);fecharMod();renderTabela();guardar();
+}
+
+function verificarAlertas(manual){
+  var alts=[],hj=new Date();hj.setHours(0,0,0,0);
+  VS.forEach(function(v,i){
+    if(v.mat==="L-152377")return;
+    if(v.insp){
+      var d=pDate(v.insp);
+      if(d){var dias=Math.round((d-hj)/86400000);
+        if(dias<=20){var niv=dias<0?"vencida":dias===0?"hoje":dias<=7?"urgente":dias<=14?"atencao":"aviso";
+          alts.push({i:i,mat:v.mat,mod:v.mod,cond:v.cond,d:d,dias:dias,niv:niv,tipo:"insp",label:"INSPECAO"});}}
+    }
+    if(v.valCarte){
+      var dc=pDate(v.valCarte);
+      if(dc){var diasC=Math.round((dc-hj)/86400000);
+        if(diasC<=10){var nivC=diasC<0?"vencida":diasC===0?"hoje":diasC<=3?"urgente":diasC<=7?"atencao":"aviso";
+          alts.push({i:i,mat:v.mat,mod:v.mod,cond:v.cond,d:dc,dias:diasC,niv:nivC,tipo:"carte",label:"CARTA VERDE"});}}
+    }
+  });
+  var btn=document.getElementById("btnAlerts");
+  if(alts.length>0){btn.style.display="inline-block";btn.textContent="⚠ "+alts.length;}
+  else{btn.style.display="none";}
+  var jaViu=obter("fr_alt_pwa");
+  if(manual||(alts.length>0&&(!jaViu||jaViu!==hj.toDateString()))){
+    mostrarAlertas(alts);
+  }
+}
+
+function mostrarAlertas(alts){
+  if(alts.length===0){
+    document.getElementById("altLista").innerHTML="";
+    document.getElementById("semAlertas").style.display="block";
+    document.getElementById("MOD_ALT").style.display="block";
+    return;
+  }
+  document.getElementById("semAlertas").style.display="none";
+  alts.sort(function(a,b){return a.dias-b.dias;});
+  var CORES={vencida:{bg:"#fdecea",bd:"#c0392b",tx:"#c0392b"},hoje:{bg:"#fdecea",bd:"#c0392b",tx:"#c0392b"},
+    urgente:{bg:"#fdecea",bd:"#e05c2a",tx:"#c0392b"},atencao:{bg:"#fffbe6",bd:"#f5c542",tx:"#b8860b"},aviso:{bg:"#fff3e0",bd:"#f5a623",tx:"#c87000"}};
+  var nUrg=alts.filter(function(a){return["vencida","hoje","urgente"].indexOf(a.niv)>-1;}).length;
+  document.getElementById("altSub").textContent=alts.length+" alerta"+(alts.length!==1?"s":"")+(nUrg>0?" — "+nUrg+" urgente"+(nUrg!==1?"s":""):"");
+  var html="";
+  alts.forEach(function(a,idx){
+    var c=CORES[a.niv];
+    var dTxt=a.dias<0?"VENCIDA ha "+Math.abs(a.dias)+" dias!":a.dias===0?"HOJE!":"Faltam "+a.dias+" dia"+(a.dias!==1?"s":"");
+    var dFmt=a.d.toLocaleDateString("pt-PT",{day:"2-digit",month:"long",year:"numeric"});
+    var tCor=a.tipo==="carte"?"#1a7a3e":"#1a5fa8";
+    var tBg=a.tipo==="carte"?"#e8f7ee":"#e8f0fb";
+    html+='<div class="altcard" style="background:'+c.bg+';border-color:'+c.bd+'">'
+      +'<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px">'
+      +'<div style="flex:1">'
+      +'<div style="font-weight:800;font-size:13px;color:'+c.tx+'">'+a.mat+' — '+a.mod+'</div>'
+      +'<div style="font-size:11px;color:#3a4560;margin-top:3px">'
+      +(a.cond?'<strong>'+a.cond+'</strong> &nbsp;|&nbsp; ':'')
+      +'<span style="background:'+tBg+';color:'+tCor+';border-radius:3px;padding:1px 5px;font-size:9px;font-weight:700">'+a.label+'</span>'
+      +' Limite: <strong>'+dFmt+'</strong></div></div>'
+      +'<div style="font-weight:900;font-size:11px;color:'+c.tx+';background:'+c.bd+'22;border-radius:5px;padding:4px 8px;white-space:nowrap;text-align:center">'+dTxt+'</div>'
+      +'</div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
+      +(a.tipo==="insp"?'<button onclick="mostrarFInsp('+idx+')" style="background:#1a7a3e;color:#fff;border:none;border-radius:5px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:Arial">INSPECAO FEITA</button>':"")
+      +'<button onclick="editarDeAlerta('+a.i+')" style="background:#1a5fa8;color:#fff;border:none;border-radius:5px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:Arial">EDITAR</button>'
+      +'</div>'
+      +'<div class="inspform" id="fi_'+idx+'">'
+      +'<div style="font-size:10px;font-weight:700;color:#2c3e6b;margin-bottom:8px;text-transform:uppercase">Nova data inspecao — '+a.mat+'</div>'
+      +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+      +'<input type="date" id="di_'+idx+'" style="padding:8px 10px;border:1px solid #d0d7e3;border-radius:5px;font-size:14px;font-family:Arial;flex:1;min-width:150px">'
+      +'<button onclick="confInsp('+idx+','+a.i+')" style="background:#1a7a3e;color:#fff;border:none;border-radius:5px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:Arial">CONFIRMAR</button>'
+      +'<button onclick="document.getElementById('fi_'+idx+'').style.display='none'" style="background:#f4f6f9;color:#7a8599;border:1px solid #d0d7e3;border-radius:5px;padding:8px;font-size:11px;cursor:pointer;font-family:Arial">Cancelar</button>'
+      +'</div></div>'
+      +'</div>';
+  });
+  document.getElementById("altLista").innerHTML=html;
+  document.getElementById("MOD_ALT").style.display="block";
+  document.getElementById("MOD_ALT").scrollTop=0;
+}
+
+function mostrarFInsp(idx){
+  var el=document.getElementById("fi_"+idx);
+  el.style.display=el.style.display==="block"?"none":"block";
+  if(el.style.display==="block"){var nd=new Date();nd.setFullYear(nd.getFullYear()+1);document.getElementById("di_"+idx).valueAsDate=nd;}
+}
+
+function confInsp(idx,vi){
+  var inp=document.getElementById("di_"+idx);
+  if(!inp.value){alert("Selecione a nova data.");return;}
+  var nd=new Date(inp.value);
+  var ni=("0"+nd.getDate()).slice(-2)+"/"+MESES[nd.getMonth()]+"/"+nd.getFullYear();
+  VS[vi].insp=ni;VS[vi].selo=MESES[nd.getMonth()];
+  var card=document.getElementById("fi_"+idx).parentElement;
+  card.style.opacity="0";card.style.transition="opacity .3s";
+  setTimeout(function(){
+    card.remove();
+    if(!document.querySelector("#altLista .altcard"))document.getElementById("semAlertas").style.display="block";
+  },300);
+  renderTabela();guardar();
+}
+
+function editarDeAlerta(vi){fecharAlts();setTimeout(function(){abrirEditar(vi);},200);}
+function fecharAlts(){
+  document.getElementById("MOD_ALT").style.display="none";
+  try{localStorage.setItem("fr_alt_pwa",new Date().toDateString());}catch(e){}
+}
+
+document.getElementById("MOD").onclick=function(e){if(e.target===this)fecharMod();};
+document.getElementById("MOD_ALT").onclick=function(e){if(e.target===this)fecharAlts();};
+document.getElementById("btnAlerts").onclick=function(){verificarAlertas(true);};
+
+carregarDados();
+</script>
+</body>
+</html>
